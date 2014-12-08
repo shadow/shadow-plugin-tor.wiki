@@ -1,4 +1,4 @@
-## shadow-plugin-tor
+## shadow-plugin-tor wiki
 
 The scallion plug-in is used to experiment with the [Tor anonymity network](https://www.torproject.org/). The plug-in is a wrapper around [Tor's source code](https://gitweb.torproject.org/tor.git), and is most useful in conjunction with [[the filetransfer plug-in|Using the filetransfer plug-in]] to transfer data across the anonymity network and measure performance characteristics.
 
