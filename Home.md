@@ -232,3 +232,72 @@ python ../../contrib/analyze.py plot --title "Shadow Scheduler Test" --prefix "s
 ```
 
 See any of the graphs in `./graphs`, or if you have `pdftk` installed, you can simply view the `scheduler-combined.pdf` file.
+
+
+# TODO organize this content
+
+## dependencies
+### Using the Fedora package manager
+
+```bash
+sudo yum install libstdc++ libstdc++-devel boost boost-devel
+```
+
+### Using the Ubuntu package manager
+
+```bash
+sudo apt-get install
+```
+## setup plugin
+
+### get and configure tor
+
+We need to get the tor source so we can compile it into our Shadow plug-in, and then configure it to obtain a proper `orconfig.h` file.
+
+```bash
+cd shadow-plugin-tor
+mkdir build
+cd build
+git clone --branch tor-0.2.5.2-alpha https://git.torproject.org/tor.git
+cd tor
+./autogen.sh
+./configure --disable-transparent --disable-asciidoc --disable-threads CFLAGS="-fPIC -fno-inline" --with-libevent-dir=`readlink -f ~`/.shadow --with-openssl-dir=`readlink -f ~`/.shadow
+make -jN
+cd ..
+```
+
+Replace `N` with the number of cores you want to use for a parallel build.
+
+Note that `--with-openssl-dir` need to be set to specify a custom install path of a custom compiled OpenSSL.
+
+### build plugin using cmake
+
+```bash
+mkdir main
+cd main
+CC=`which clang` CXX=`which clang++` cmake ../.. -DTOR_VERSION_A=0 -DTOR_VERSION_B=2 -DTOR_VERSION_C=5 -DTOR_VERSION_D=2
+make -jN
+make install
+```
+
+Replace `N` with the number of cores you want to use for a parallel build.
+
+## cmake options
+
+
+## troubleshooting
+
+First try rebuilding to ensure that the cmake cache is up to date
+
+```bash
+rm -rf build
+mkdir build
+cd build
+```
+
+using `VERBOSE=1` for more verbose output
+
+```bash
+CC=`which clang` CXX=`which clang++` cmake ..
+VERBOSE=1 make
+```
