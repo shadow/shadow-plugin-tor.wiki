@@ -301,3 +301,11 @@ using `VERBOSE=1` for more verbose output
 CC=`which clang` CXX=`which clang++` cmake ..
 VERBOSE=1 make
 ```
+
+# TODO from shadow
+
+ + `--tor-prefix` to build Scallion with your local custom Tor distribution (instead of downloading one from torproject.org).
+ + if you want to use valgrind and don't want it to report spurious openssl errors, add this to the end of the openssl configure line: `-g -pg -DPURIFY -Bsymbolic`
+
+ + `--openssl-prefix`
+ + `--libevent-prefix`
