@@ -309,3 +309,5 @@ VERBOSE=1 make
 
  + `--openssl-prefix`
  + `--libevent-prefix`
+
+**NOTE**: _in addition to Shadow's log level, Scallion experiments should also change Tor's log level in the *torrc files if lower level Tor messages are desired_
