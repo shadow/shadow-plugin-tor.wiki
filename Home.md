@@ -1,22 +1,25 @@
 ## shadow-plugin-tor wiki
 
-The scallion plug-in is used to experiment with the [Tor anonymity network](https://www.torproject.org/). The plug-in is a wrapper around [Tor's source code](https://gitweb.torproject.org/tor.git), and is most useful in conjunction with [[the filetransfer plug-in|Using the filetransfer plug-in]] to transfer data across the anonymity network and measure performance characteristics.
+This wiki explains how to set up and use the Shadow plug-in that runs [Tor](https://gitweb.torproject.org/tor.git). It can be used to run a private [Tor anonymity network](https://www.torproject.org/) on a single machine using the Shadow discrete-event network simulator, and is most useful in conjunction with [the traffic generator plug-in included with Shadow](https://github.com/shadow/shadow/wiki/3-Simulation-Customization#Traffic-generator-configuration) to transfer data across the anonymity network and measure performance characteristics. For more information about Shadow, see https://shadow.github.io and https://github.com/shadow.
 
 ## Dependencies
 
-YUM (Fedora):
+After [installing Shadow and its dependencies](https://github.com/shadow/shadow/wiki/1-Installation-and-Setup):
+**YUM (Fedora):**
 
 ```bash
 sudo yum install -y gcc automake autoconf zlib zlib-devel
 ```
 
-APT (Ubuntu):
+**APT (Ubuntu):**
 
 ```bash
 sudo apt-get -y install gcc automake autoconf zlib1g-dev
 ```
 
 ## Setup and Install
+
+### Quick setup
 
 ```bash
 git clone https://github.com/shadow/shadow-plugin-tor.git -b release
@@ -25,10 +28,22 @@ git clone https://github.com/shadow/shadow-plugin-tor.git -b release
 Next, we'll need to setup **openssl** and **libevent** with custom configuration options in order to run Tor in Shadow. The setup script should handle this for you (run `./setup --help` for more details).
 
 ```bash
+cd shadow-plugin-tor
 ./setup dependencies
 ```
 
-If you instead prefer to do this manually, download openssl and libevent and run:
+Finally, finish the installation:
+
+```bash
+./setup build
+./setup install
+```
+
+### Detailed manual setup
+
+#### Build openssl and libevent
+
+Download the libraries and run:
 
 ```bash
 cd openssl
@@ -41,12 +56,53 @@ make
 make install
 ```
 
-Finally, finish the installation:
+#### Get and configure tor
+
+We need to get the tor source so we can compile it into our Shadow plug-in, and then configure it to obtain a proper `orconfig.h` file.
 
 ```bash
-./setup build
-./setup install
-export PATH=${PATH}:/home/${USER}/.shadow/bin
+cd shadow-plugin-tor
+mkdir build
+cd build
+git clone --branch tor-0.2.5.10 https://git.torproject.org/tor.git
+cd tor
+./autogen.sh
+./configure --disable-transparent --disable-asciidoc --disable-threads CFLAGS="-fPIC -fno-inline" --with-libevent-dir=`readlink -f ~`/.shadow --with-openssl-dir=`readlink -f ~`/.shadow
+make -jN
+cd ..
+```
+
+Replace `N` with the number of cores you want to use for a parallel build.
+
+Note that `--with-openssl-dir` and `--with-libevent-dir` need to be set to specify a custom install path of a custom compiled OpenSSL and Libevent.
+
+#### build plugin using cmake
+
+```bash
+mkdir main
+cd main
+CC=`which clang` CXX=`which clang++` cmake ../.. -DTOR_VERSION_A=0 -DTOR_VERSION_B=2 -DTOR_VERSION_C=5 -DTOR_VERSION_D=2
+make -jN
+make install
+```
+
+Replace `N` with the number of cores you want to use for a parallel build.
+
+#### cmake troubleshooting
+
+First try rebuilding to ensure that the cmake cache is up to date
+
+```bash
+rm -rf build
+mkdir build
+cd build
+```
+
+using `VERBOSE=1` for more verbose output
+
+```bash
+CC=`which clang` CXX=`which clang++` cmake ..
+VERBOSE=1 make
 ```
 
 ## Running Tor in Shadow
@@ -250,57 +306,7 @@ sudo apt-get install
 ```
 ## setup plugin
 
-### get and configure tor
 
-We need to get the tor source so we can compile it into our Shadow plug-in, and then configure it to obtain a proper `orconfig.h` file.
-
-```bash
-cd shadow-plugin-tor
-mkdir build
-cd build
-git clone --branch tor-0.2.5.2-alpha https://git.torproject.org/tor.git
-cd tor
-./autogen.sh
-./configure --disable-transparent --disable-asciidoc --disable-threads CFLAGS="-fPIC -fno-inline" --with-libevent-dir=`readlink -f ~`/.shadow --with-openssl-dir=`readlink -f ~`/.shadow
-make -jN
-cd ..
-```
-
-Replace `N` with the number of cores you want to use for a parallel build.
-
-Note that `--with-openssl-dir` need to be set to specify a custom install path of a custom compiled OpenSSL.
-
-### build plugin using cmake
-
-```bash
-mkdir main
-cd main
-CC=`which clang` CXX=`which clang++` cmake ../.. -DTOR_VERSION_A=0 -DTOR_VERSION_B=2 -DTOR_VERSION_C=5 -DTOR_VERSION_D=2
-make -jN
-make install
-```
-
-Replace `N` with the number of cores you want to use for a parallel build.
-
-## cmake options
-
-
-## troubleshooting
-
-First try rebuilding to ensure that the cmake cache is up to date
-
-```bash
-rm -rf build
-mkdir build
-cd build
-```
-
-using `VERBOSE=1` for more verbose output
-
-```bash
-CC=`which clang` CXX=`which clang++` cmake ..
-VERBOSE=1 make
-```
 
 # TODO from shadow
 
@@ -311,3 +317,6 @@ VERBOSE=1 make
  + `--libevent-prefix`
 
 **NOTE**: _in addition to Shadow's log level, Scallion experiments should also change Tor's log level in the *torrc files if lower level Tor messages are desired_
+
+### Manual build procedures
+
