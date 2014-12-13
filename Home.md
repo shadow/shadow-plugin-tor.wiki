@@ -4,7 +4,8 @@ This wiki explains how to set up and use the Shadow plug-in that runs [Tor](http
 
 ## Dependencies
 
-After [installing Shadow and its dependencies](https://github.com/shadow/shadow/wiki/1-Installation-and-Setup):
+After [installing Shadow and its dependencies](https://github.com/shadow/shadow/wiki/1-Installation-and-Setup):  
+
 **YUM (Fedora):**
 
 ```bash
