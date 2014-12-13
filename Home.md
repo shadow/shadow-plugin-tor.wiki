@@ -20,25 +20,27 @@ sudo apt-get -y install gcc automake autoconf zlib1g-dev
 
 ## Setup and Install
 
-### Quick setup
+### Get shadow-plugin-tor
 
 ```bash
 git clone https://github.com/shadow/shadow-plugin-tor.git -b release
 ```
 
-Next, we'll need to setup **openssl** and **libevent** with custom configuration options in order to run Tor in Shadow. The setup script should handle this for you (run `./setup --help` for more details).
+### Quick auto setup
+
+We need to setup **openssl** and **libevent** with custom configuration options in order to run Tor in Shadow. The setup script should handle this for you (run `./setup --help` for more details).
 
 ```bash
 cd shadow-plugin-tor
 ./setup dependencies
-```
-
-Finally, finish the installation:
-
-```bash
 ./setup build
 ./setup install
 ```
+
+Important build options (see `./setup build --help` for full list):
+
+ + `--tor-prefix` to build with your local custom Tor distribution (instead of downloading one from torproject.org).
+ + `--openssl-prefix` and `--libevent-prefix` to specify custom library locations
 
 ### Detailed manual setup
 
@@ -56,6 +58,8 @@ cd ../libevent
 make
 make install
 ```
+
+**NOTE:** _if you want to use valgrind and don't want it to report spurious openssl errors, add this to the end of the openssl configure line: `-g -pg -DPURIFY -Bsymbolic`_
 
 #### Get and configure tor
 
@@ -290,34 +294,5 @@ python ../../contrib/analyze.py plot --title "Shadow Scheduler Test" --prefix "s
 
 See any of the graphs in `./graphs`, or if you have `pdftk` installed, you can simply view the `scheduler-combined.pdf` file.
 
-
-# TODO organize this content
-
-## dependencies
-### Using the Fedora package manager
-
-```bash
-sudo yum install libstdc++ libstdc++-devel boost boost-devel
-```
-
-### Using the Ubuntu package manager
-
-```bash
-sudo apt-get install
-```
-## setup plugin
-
-
-
 # TODO from shadow
-
- + `--tor-prefix` to build Scallion with your local custom Tor distribution (instead of downloading one from torproject.org).
- + if you want to use valgrind and don't want it to report spurious openssl errors, add this to the end of the openssl configure line: `-g -pg -DPURIFY -Bsymbolic`
-
- + `--openssl-prefix`
- + `--libevent-prefix`
-
 **NOTE**: _in addition to Shadow's log level, Scallion experiments should also change Tor's log level in the *torrc files if lower level Tor messages are desired_
-
-### Manual build procedures
-
