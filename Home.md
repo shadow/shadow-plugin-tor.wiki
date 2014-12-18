@@ -203,7 +203,7 @@ The sample configurations in `resource` will take on the order of 30 minutes to 
 <table>
   <caption>Scallion Network Node Breakdown by Type, and Memory Requirements</caption>
   <tr>
-    <th><u>Node Type</u></th><th><u>Tiny</u></th><th><u>Small</u></th><th><u>Medium</u></th><th><u>Large</u> *</th>
+    <th><u>Node Type</u></th><th><u>50r-180c</u></th><th><u>100r-375c</u></th><th><u>200r-750c</u></th><th><u>500r-1800c</u> *</th>
   </tr>
   <tr>
     <td>Web Clients</td><td>135</td><td>270</td><td>540</td><td>1350</td>
