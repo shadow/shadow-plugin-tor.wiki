@@ -166,7 +166,7 @@ cp -R shadowtor-50r-180c-config vanilla
 cp -R shadowtor-50r-180c-config priority
 ```
 
-At this point you should add the string `CircuitPriorityHalflife 30` to the end of the tor.common.torrc file located in the `priority` directory. This will enable on all nodes the scheduler that prioritizes circuits based on exponentially-weighted moving average circuit throughputs.
+At this point you should add the string `CircuitPriorityHalflife 30` to the end of the *.torrc file located in the `priority` directory. This will enable on all nodes the scheduler that prioritizes circuits based on exponentially-weighted moving average circuit throughputs.
 
 Now you can run both experiments and plot the results:  (**NOTE**: _each experiment may take up to an hour to run, so be patient_)
 
