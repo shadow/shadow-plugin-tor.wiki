@@ -180,28 +180,28 @@ Now you can run both experiments and plot the results:  (**NOTE**: _each experim
 
 ```bash
 cd vanilla
-shadow-tor -y
+shadow-tor -y -w 3
 cd ../priority
-shadow-tor -y
+shadow-tor -y -w 3
 cd ../
 ```
 
 Since the `shadow-tor` script redirects log messages to `data/shadow.log`, the following commands can be used to parse and plot those results:
 
 ```bash
-python ../../tools/analyze.py parse --output vanilla-results vanilla/data/shadow.log
-python ../../tools/analyze.py parse --output priority-results priority/data/shadow.log
-python ../../tools/analyze.py plot --title "Shadow Scheduler Test" --prefix "scheduler" --data vanilla-results/ "vanilla" --data priority-results/ "priority"
+python ~/shadow/tools/parse-shadow.py --prefix vanilla-results vanilla/data/shadow.log
+python ~/shadow/tools/parse-shadow.py --prefix priority-results priority/data/shadow.log
+python ~/shadow/tools/plot-shadow.py --prefix "scheduler" --data vanilla-results/ "vanilla" --data priority-results/ "priority"
 ```
 
-See any of the graphs in `./graphs`, or if you have `pdftk` installed, you can simply view the `scheduler-combined.pdf` file.
+Visualize some statistics by opening the `scheduler-shadow.pdf` file.
 
 ## Scalability
 
 The sample configurations in `resource` will take on the order of 30 minutes to several hours, and consume ~4 to ~64 GiB of RAM, depending on the number of nodes running and the Tor software version number. An estimate of the resources required by the sample configurations are given below. Also included is the smallest possible EC2 instance required to run each sample configurations, as a convenience for selecting an EC2 instance type for [[Running Shadow on EC2]].
 
 <table>
-  <caption>Scallion Network Node Breakdown by Type, and Memory Requirements</caption>
+  <caption>Shadow-Tor Network Node Breakdown by Type, and Memory Requirements</caption>
   <tr>
     <th><u>Node Type</u></th><th><u>50r-180c</u></th><th><u>100r-375c</u></th><th><u>200r-750c</u></th><th><u>500r-1800c</u> *</th>
   </tr>
