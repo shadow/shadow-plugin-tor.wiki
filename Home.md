@@ -1,6 +1,8 @@
 ## shadow-plugin-tor wiki
 
-This wiki explains how to set up and use the Shadow plug-in that runs [Tor](https://gitweb.torproject.org/tor.git). It can be used to run a private [Tor anonymity network](https://www.torproject.org/) on a single machine using the Shadow discrete-event network simulator, and is most useful in conjunction with [the traffic generator plug-in included with Shadow](https://github.com/shadow/shadow/wiki/3-Simulation-Customization#Traffic-generator-configuration) to transfer data across the anonymity network and measure performance characteristics. For more information about Shadow, see https://shadow.github.io and https://github.com/shadow.
+This wiki explains how to set up and use the Shadow plug-in that runs [Tor](https://gitweb.torproject.org/tor.git). It can be used to run a private [Tor anonymity network](https://www.torproject.org/) on a single machine using the Shadow discrete-event network simulator. For more information about Shadow, see https://shadow.github.io and https://github.com/shadow.
+
+This plug-in is most useful in conjunction with [the traffic generator plug-in included with Shadow](https://github.com/shadow/shadow/wiki/3-Simulation-Customization#Traffic-generator-configuration) to transfer data across private anonymity networks and measure performance characteristics. 
 
 ## Dependencies
 
