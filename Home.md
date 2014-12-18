@@ -46,6 +46,8 @@ Important build options (see `./setup build --help` for full list):
 
 ### Detailed manual setup
 
+The manual setup process is not necessary if the auto setup completed successfully.
+
 #### Build openssl and libevent
 
 Download the libraries and run:
@@ -74,14 +76,14 @@ cd build
 git clone --branch tor-0.2.5.10 https://git.torproject.org/tor.git
 cd tor
 ./autogen.sh
-./configure --disable-transparent --disable-asciidoc --disable-threads CFLAGS="-fPIC -fno-inline" --with-libevent-dir=`readlink -f ~`/.shadow --with-openssl-dir=`readlink -f ~`/.shadow
+./configure --disable-transparent --disable-asciidoc CFLAGS="-fPIC -fno-inline" --with-libevent-dir=`readlink -f ~`/.shadow --with-openssl-dir=`readlink -f ~`/.shadow
 make -jN
 cd ..
 ```
 
 Replace `N` with the number of cores you want to use for a parallel build.
 
-Note that `--with-openssl-dir` and `--with-libevent-dir` need to be set to specify a custom install path of a custom compiled OpenSSL and Libevent.
+Note that `--with-openssl-dir` and `--with-libevent-dir` should specify the install path of the custom built OpenSSL and Libevent.
 
 #### build plugin using cmake
 
@@ -112,9 +114,17 @@ CC=`which clang` CXX=`which clang++` cmake ..
 VERBOSE=1 make
 ```
 
-## Running Tor in Shadow
+## Configuring Shadow to Run the Plug-in
 
-Example experiment configurations can be found in the `shadow-plugin-tor/resource` directory. Please see the `minimal.tar.xz` example to understand how to configure your nodes to run Tor.
+`shadow-plugin-tor` allows us to configure a private Tor networks on our machine and transfer data through it. The plug-in requires a library to be _preloaded_ with `LD_PRELOAD` and also requires setting some extra environment variables. Because of these complexities, a python helper script called `shadow-tor` is also installed in `~/.shadow/bin` (or `your/prefix/bin`). This script is a wrapper for the `shadow` program.
+
+Example experiment configurations can be found in the `shadow-plugin-tor/resource` directory. Please untar the `minimal.tar.xz` example to understand how to configure your nodes to run Tor.
+
+```bash
+cd resource
+tar xJf minimal.tar.xz
+cd minimal
+```
 
 Your `shadow.config.xml` file must specify that the Tor plug-in should be loaded, and that a should run an instance of the Tor plugin as an application, e.g.:
 
@@ -127,9 +137,60 @@ Your `shadow.config.xml` file must specify that the Tor plug-in should be loaded
 
 The _arguments_ attribute of the _application_ XML element specifies application arguments for configuring a node's instance of the plug-in. The arguments will be passed directly to Tor, and so all options as specified in [the Tor config manual](https://www.torproject.org/docs/tor-manual-dev.html.en) are allowed.
 
+## Running Tor in Shadow
+
+The minimal example can now be run as follows:
+
+```bash
+shadow-tor -i shadow.config.xml
+```
+
+**Notes:**
++ Each Tor node may be configured using the `*torrc` files and in the _arguments_ attribute in the `shadow.config.xml` file
++ The `shadow-tor` script automatically redirects all output from Tor into `./data`
++ The `./data` directory contains the private data directories from each Tor instance running in the experiment
++ All Shadow and Tor logging for every node is redirected to the `./data/shadow.log` file
++ If `dstat` is installed, its output is redirected to `./data/dstat.log`
++ If you change Tor's log level in the *torrc files, you must also change Shadow's log level, otherwise Shadow will filter the messages (see `--log-level` from `$shadow --help`)
+
+The above toy example is mostly useful for debugging. More realistic network configurations can be found in the other compressed files in `resource/`. 
+
+## Tor Experimentation and Analysis
+
+Suppose we want to test the performance difference between 2 of Tor's schedulers. We could do the following to setup our experiments:
+
+```bash
+cd resource
+tar xJf shadowtor-50r-180c-config.tar.xz
+cp -R shadowtor-50r-180c-config vanilla
+cp -R shadowtor-50r-180c-config priority
+```
+
+At this point you should add the string `CircuitPriorityHalflife 30` to the end of the tor.common.torrc file located in the `priority` directory. This will enable on all nodes the scheduler that prioritizes circuits based on exponentially-weighted moving average circuit throughputs.
+
+Now you can run both experiments and plot the results:  (**NOTE**: _each experiment may take up to an hour to run, so be patient_)
+
+```bash
+cd vanilla
+shadow-tor -y
+cd ../priority
+shadow-tor -y
+cd ../
+```
+
+Since the `shadow-tor` script redirects log messages to `data/shadow.log`, the following commands can be used to parse and plot those results:
+
+```bash
+python ../../tools/analyze.py parse --output vanilla-results vanilla/data/shadow.log
+python ../../tools/analyze.py parse --output priority-results priority/data/shadow.log
+python ../../tools/analyze.py plot --title "Shadow Scheduler Test" --prefix "scheduler" --data vanilla-results/ "vanilla" --data priority-results/ "priority"
+```
+
+See any of the graphs in `./graphs`, or if you have `pdftk` installed, you can simply view the `scheduler-combined.pdf` file.
+
 ## Scalability
 
-The maximum memory requirements of our included sample network configurations are given below. Also included is the smallest possible EC2 instance required to run these configurations, as a convenience for selecting an EC2 instance type for [[Running Shadow on EC2]].
+The sample configurations in `resource` will take on the order of 30 minutes to several hours, and consume ~4 to ~64 GiB of RAM, depending on the number of nodes running and the Tor software version number. An estimate of the resources required by the sample configurations are given below. Also included is the smallest possible EC2 instance required to run each sample configurations, as a convenience for selecting an EC2 instance type for [[Running Shadow on EC2]].
 
 <table>
   <caption>Scallion Network Node Breakdown by Type, and Memory Requirements</caption>
@@ -196,7 +257,7 @@ The following produces `alexa-top-1000-ips.csv`: a csv list of the top 1000 serv
 ```bash
 wget http://s3.amazonaws.com/alexa-static/top-1m.csv.zip
 gunzip top-1m.csv.zip
-python ~/shadow/contrib/parsealexa.py
+python ~/shadow/tools/parsealexa.py
 ```
 
 ### Prepare Tor metrics data
@@ -219,82 +280,14 @@ wget https://metrics.torproject.org/csv/direct-users.csv
 
 **NOTES**:
   + You'll need to use one of the consensus files from the consensuses-2013-04 directory in the following steps.
-  + You should have already build Shadow+Scallion (using './setup build') because this process requires the `tor` and `tor-gencert` binaries to complete successfully.
+  + Make sure you have already build `shadow-plugin-tor` (using './setup build') because this process requires the `tor` and `tor-gencert` binaries to complete successfully.
 
 ```python
 export PATH=${PATH}:~/shadow/build/tor/src/or:~/shadow/build/tor/src/tools
 mkdir mytor
 cd mytor
-python ~/shadow/contrib/generate.py --help
-python ~/shadow/contrib/generate.py --nauths 1 --nrelays 20 --nclients 200 --nservers 20 --fim 0.0 --fweb 0.90 --fp2p 0.0 --fbulk 0.10 --nperf50k 10 --nperf1m 10 --nperf5m 10 ../alexa-top-1000-ips.csv ../2013-04-30-23-00-00-consensus ../server-descriptors-2013-04/ ../extra-infos-2013-04/ ../direct-users-2013-04.csv
+python ~/shadow/tools/generate.py --help
+python ~/shadow/tools/generate.py --nauths 1 --nrelays 20 --nclients 200 --nservers 20 --fweb 0.90 --fbulk 0.10 --nperf50k 10 --nperf1m 10 --nperf5m 10 ../alexa-top-1000-ips.csv ../2013-04-30-23-00-00-consensus ../server-descriptors-2013-04/ ../extra-infos-2013-04/ ../direct-users-2013-04.csv
 ```
 
-If everything went smoothly, `scallion` can be run from inside the 'mytor' directory as usual.
-
-### scallion info
-
-`scallion` is a plug-in that runs the [Tor anonymity software](https://www.torproject.org/), allowing us to configure a private Tor networks on our machine and transfer data through it. Scallion requires an additional library in `LD_PRELOAD` and also requires setting some extra environment variables. Because of these complexities, a python helper script called `scallion` is also installed in `~/.shadow/bin` (or `your/prefix/bin`). This script is a wrapper for the `shadow` wrapper script.
-
-Tor requires other configuration files and keys to function. A very small example can be run as follows:
-
-```bash
-cd resource/examples/scallion/
-tar xaf minimal.tar.xz
-cd minimal
-scallion -i shadow.config.xml
-```
-
-Scallion notes:
-+ Each Tor node type may be configured in the `*torrc` files
-+ The `scallion` script automatically redirects all output from Tor into `./data`
-+ The `./data` directory contains the private data directories from each Tor instance running in the experiment
-+ All Shadow and Tor logging for every node is redirected to the `./data/scallion.log` file
-+ If `dstat` is installed, its output is redirected to `./data/dstat.log`
-
-The above toy example is not realistic for research purposes. More realistic network configurations can be found in the other compressed files in `resource/examples/scallion/`. To run one of these experiments with 2 worker threads enabled:
-
-```bash
-cd resource/examples/scallion/
-tar xaf tiny-m1.large.tar.xz
-cd tiny-m1.large
-scallion -i shadow.config.xml -w 2
-```
-
-Note that these experiments will take on the order of 30 minutes to several hours, and consume ~4 to ~64 GiB of RAM, depending which size you run (tiny, small, medium, large). See [[Using the scallion plug-in]] for more information and for details on generating your own Scallion `shadow.config.xml` file, and [[Analyzing results]] for help parsing the output.
-
-### analyzing scallion
-
-Suppose we want to test the performance difference between 2 of Tor's schedulers. We could do the following to setup our experiments:
-
-```bash
-cd resource
-tar xaf tiny-m1.large.tar.xz
-mv tiny-m1.large vanilla
-tar xaf tiny-m1.large.tar.xz
-mv tiny-m1.large priority
-```
-
-At this point you should add the string `CircuitPriorityHalflife 30` to the end of each of the torrc files located in the `priority` directory. This will enable the scheduler that prioritizes circuits based on exponentially-weighted moving average circuit throughputs.
-
-Now you can run both experiments and plot the results:  (**NOTE**: _each experiment may take up to an hour to run, so be patient_)
-
-```bash
-cd vanilla
-scallion -y
-cd ../priority
-scallion -y
-cd ../
-```
-
-Since the `scallion` script redirects log messages to `data/scallion.log`, the following commands can be used to parse and plot those results:
-
-```bash
-python ../../contrib/analyze.py parse --output vanilla-results vanilla/data/scallion.log
-python ../../contrib/analyze.py parse --output priority-results priority/data/scallion.log
-python ../../contrib/analyze.py plot --title "Shadow Scheduler Test" --prefix "scheduler" --data vanilla-results/ "vanilla" --data priority-results/ "priority"
-```
-
-See any of the graphs in `./graphs`, or if you have `pdftk` installed, you can simply view the `scheduler-combined.pdf` file.
-
-# TODO from shadow
-**NOTE**: _in addition to Shadow's log level, Scallion experiments should also change Tor's log level in the *torrc files if lower level Tor messages are desired_
+If everything went smoothly, `shadow-tor` can be run from inside the 'mytor' directory as usual.
