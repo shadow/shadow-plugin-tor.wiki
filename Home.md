@@ -122,7 +122,7 @@ Example experiment configurations can be found in the `shadow-plugin-tor/resourc
 
 ```bash
 cd resource
-tar xJf minimal.tar.xz
+tar xaf minimal.tar.xz
 cd minimal
 ```
 
@@ -145,6 +145,14 @@ The minimal example can now be run as follows:
 shadow-tor -i shadow.config.xml
 ```
 
+If this completes successfully (after about a minute or so), we should find that **40 GET requests** have completed:
+
+```bash
+cat data/shadow.log | grep "transfer-complete" | grep "GET" | wc -l
+```
+
+The raw transfer message lines also contain more useful transfer statistics.
+
 **Notes:**
 + Each Tor node may be configured using the `*torrc` files and in the _arguments_ attribute in the `shadow.config.xml` file
 + The `shadow-tor` script automatically redirects all output from Tor into `./data`
@@ -161,7 +169,7 @@ Suppose we want to test the performance difference between 2 of Tor's schedulers
 
 ```bash
 cd resource
-tar xJf shadowtor-50r-180c-config.tar.xz
+tar xaf shadowtor-50r-180c-config.tar.xz
 cp -R shadowtor-50r-180c-config vanilla
 cp -R shadowtor-50r-180c-config priority
 ```
