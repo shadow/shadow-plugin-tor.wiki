@@ -294,8 +294,8 @@ wget https://metrics.torproject.org/csv/direct-users.csv
 export PATH=${PATH}:~/shadow/build/tor/src/or:~/shadow/build/tor/src/tools
 mkdir mytor
 cd mytor
-python ~/shadow/tools/generate.py --help
-python ~/shadow/tools/generate.py --nauths 1 --nrelays 20 --nclients 200 --nservers 20 --fweb 0.90 --fbulk 0.10 --nperf50k 10 --nperf1m 10 --nperf5m 10 ../alexa-top-1000-ips.csv ../2013-04-30-23-00-00-consensus ../server-descriptors-2013-04/ ../extra-infos-2013-04/ ../direct-users-2013-04.csv
+python ~/shadow-plugin-tor/tools/generate.py --help
+python ~/shadow-plugin-tor/tools/generate.py --nauths 1 --nrelays 20 --nclients 200 --nservers 20 --fweb 0.90 --fbulk 0.10 --nperf50k 10 --nperf1m 10 --nperf5m 10 ../alexa-top-1000-ips.csv ../2013-04-30-23-00-00-consensus ../server-descriptors-2013-04/ ../extra-infos-2013-04/ ../direct-users-2013-04.csv
 ```
 
 If everything went smoothly, `shadow-tor` can be run from inside the 'mytor' directory as usual.
