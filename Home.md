@@ -139,9 +139,14 @@ The _arguments_ attribute of the _application_ XML element specifies application
 
 ## Running Tor in Shadow
 
-The minimal example can now be run as follows:
+The minimal example can be run as follows:
 
 ```bash
+# if you didn't already extract the minimal configuration
+cd resource
+tar xaf minimal.tar.xz
+cd minimal
+# run the simulation
 shadow-tor -i shadow.config.xml
 ```
 
