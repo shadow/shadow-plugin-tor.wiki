@@ -280,12 +280,12 @@ This process requires lots of data and metrics from Tor. Be prepared to wait for
 **NOTE**: you may want to modify the URLs below to grab more up-to-date metrics data.
 
 ```bash
-wget https://metrics.torproject.org/data/server-descriptors-2013-04.tar.bz2
-tar xaf server-descriptors-2013-04.tar.bz2
-wget https://metrics.torproject.org/data/extra-infos-2013-04.tar.bz2
-tar xaf extra-infos-2013-04.tar.bz2
-wget https://metrics.torproject.org/data/consensuses-2013-04.tar.bz2
-tar xaf consensuses-2013-04.tar.bz2
+wget https://collector.torproject.org/archive/relay-descriptors/server-descriptors/server-descriptors-2013-04.tar.xz
+tar xaf server-descriptors-2013-04.tar.xz
+wget https://collector.torproject.org/archive/relay-descriptors/extra-infos/extra-infos-2013-04.tar.xz
+tar xaf extra-infos-2013-04.tar.xz
+wget https://collector.torproject.org/archive/relay-descriptors/consensuses/consensuses-2013-04.tar.xz
+tar xaf consensuses-2013-04.tar.xz
 wget https://metrics.torproject.org/csv/direct-users.csv
 ```
 
