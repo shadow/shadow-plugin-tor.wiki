@@ -286,7 +286,7 @@ wget https://collector.torproject.org/archive/relay-descriptors/extra-infos/extr
 tar xaf extra-infos-2013-04.tar.xz
 wget https://collector.torproject.org/archive/relay-descriptors/consensuses/consensuses-2013-04.tar.xz
 tar xaf consensuses-2013-04.tar.xz
-wget https://metrics.torproject.org/csv/direct-users.csv
+wget https://metrics.torproject.org/stats/clients.csv
 ```
 
 ### Start generating!
