@@ -205,7 +205,7 @@ Visualize some statistics by opening the `scheduler-shadow.pdf` file.
 
 ## Scalability
 
-__TODO__ : This section is out of data and needs to be removed, since these configurations are no longer distributed with shadow.
+__TODO__ : _This section is out of date and needs to be removed, since these configurations are no longer distributed with shadow_.
 
 The sample configurations in `resource` will take on the order of 30 minutes to several hours, and consume ~4 to ~64 GiB of RAM, depending on the number of nodes running and the Tor software version number. An estimate of the resources required by the sample configurations are given below. Also included is the smallest possible EC2 instance required to run each sample configurations, as a convenience for selecting an EC2 instance type for [Running Shadow on EC2]().
 
