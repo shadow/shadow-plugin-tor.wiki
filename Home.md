@@ -73,7 +73,7 @@ We need to get the tor source so we can compile it into our Shadow plug-in, and 
 cd shadow-plugin-tor
 mkdir build
 cd build
-git clone --branch tor-0.2.5.10 https://git.torproject.org/tor.git
+git clone --branch release-0.2.7 https://git.torproject.org/tor.git
 cd tor
 ./autogen.sh
 ./configure --disable-transparent --disable-asciidoc CFLAGS="-fPIC -fno-inline" --with-libevent-dir=`readlink -f ~`/.shadow --with-openssl-dir=`readlink -f ~`/.shadow
@@ -90,7 +90,7 @@ Note that `--with-openssl-dir` and `--with-libevent-dir` should specify the inst
 ```bash
 mkdir main
 cd main
-CC=`which clang` CXX=`which clang++` cmake ../.. -DTOR_VERSION_A=0 -DTOR_VERSION_B=2 -DTOR_VERSION_C=5 -DTOR_VERSION_D=2
+CC=`which clang` CXX=`which clang++` cmake ../.. -DTOR_VERSION_A=0 -DTOR_VERSION_B=2 -DTOR_VERSION_C=7 -DTOR_VERSION_D=5
 make -jN
 make install
 ```
@@ -118,12 +118,12 @@ VERBOSE=1 make
 
 `shadow-plugin-tor` allows us to configure a private Tor networks on our machine and transfer data through it. The plug-in requires a library to be _preloaded_ with `LD_PRELOAD` and also requires setting some extra environment variables. Because of these complexities, a python helper script called `shadow-tor` is also installed in `~/.shadow/bin` (or `your/prefix/bin`). This script is a wrapper for the `shadow` program.
 
-Example experiment configurations can be found in the `shadow-plugin-tor/resource` directory. Please untar the `minimal.tar.xz` example to understand how to configure your nodes to run Tor.
+Example experiment configurations can be found in the `shadow-plugin-tor/resource` directory. Please untar the `shadowtor-minimal-config.tar.xz` example to understand how to configure your nodes to run Tor.
 
 ```bash
 cd resource
-tar xaf minimal.tar.xz
-cd minimal
+tar xaf shadowtor-minimal-config.tar.xz
+mv shadowtor-minimal-config shadowtor-minimal
 ```
 
 Your `shadow.config.xml` file must specify that the Tor plug-in should be loaded, and that a should run an instance of the Tor plugin as an application, e.g.:
@@ -142,10 +142,8 @@ The _arguments_ attribute of the _application_ XML element specifies application
 The minimal example can be run as follows:
 
 ```bash
-# if you didn't already extract the minimal configuration
-cd resource
-tar xaf minimal.tar.xz
-cd minimal
+# the minimal configuration was already extracted above
+cd shadowtor-minimal
 # run the simulation
 shadow-tor -i shadow.config.xml
 ```
@@ -153,20 +151,19 @@ shadow-tor -i shadow.config.xml
 If this completes successfully (after about a minute or so), we should find that **40 GET requests** have completed:
 
 ```bash
-cat data/shadow.log | grep "transfer-complete" | grep "GET" | wc -l
+for d in shadow.data/hosts/*client*; do grep "transfer-complete" ${d}/* ; done | wc -l
 ```
 
 The raw transfer message lines also contain more useful transfer statistics.
 
 **Notes:**
 + Each Tor node may be configured using the `*torrc` files and in the _arguments_ attribute in the `shadow.config.xml` file
-+ The `shadow-tor` script automatically redirects all output from Tor into `./data`
-+ The `./data` directory contains the private data directories from each Tor instance running in the experiment
-+ All Shadow and Tor logging for every node is redirected to the `./data/shadow.log` file
-+ If `dstat` is installed, its output is redirected to `./data/dstat.log`
-+ If you change Tor's log level in the *torrc files, you must also change Shadow's log level, otherwise Shadow will filter the messages (see `--log-level` from `$shadow --help`)
++ The `shadow.data/hosts/` directory contains a private data directory for each host running in the experiment
++ All Tor output is redirected to a log file in the data directory for the host that generated it
++ All Shadow logging for every node is redirected to a single `shadow.log` file
++ If `dstat` is installed, its output is redirected to `dstat.log`
 
-The above toy example is mostly useful for debugging. More realistic network configurations can be found in the other compressed files in `resource/`. 
+The above minimal example is mostly useful for debugging. A slightly larger toy example is also available in the `resource/` directory. 
 
 ## Tor Experimentation and Analysis
 
@@ -174,14 +171,14 @@ Suppose we want to test the performance difference between 2 of Tor's schedulers
 
 ```bash
 cd resource
-tar xaf shadowtor-50r-180c-config.tar.xz
-cp -R shadowtor-50r-180c-config vanilla
-cp -R shadowtor-50r-180c-config priority
+tar xaf shadowtor-toy-config.tar.xz
+cp -R shadowtor-toy-config vanilla
+cp -R shadowtor-toy-config priority
 ```
 
 At this point you should add the string `CircuitPriorityHalflife 30` to the end of the *.torrc file located in the `priority` directory. This will enable on all nodes the scheduler that prioritizes circuits based on exponentially-weighted moving average circuit throughputs.
 
-Now you can run both experiments and plot the results:  (**NOTE**: _each experiment may take up to an hour to run, so be patient_)
+Now you can run both experiments and plot the results:  (**NOTE**: _each experiment may take a few hours to run, so be patient_)
 
 ```bash
 cd vanilla
@@ -191,17 +188,24 @@ shadow-tor -y -w 3
 cd ../
 ```
 
-Since the `shadow-tor` script redirects log messages to `data/shadow.log`, the following commands can be used to parse and plot those results:
+Since the `shadow-tor` script redirects log messages to `shadow.log`, the following commands can be used to parse and plot those results:
 
 ```bash
-python ~/shadow/tools/parse-shadow.py --prefix vanilla-results vanilla/data/shadow.log
-python ~/shadow/tools/parse-shadow.py --prefix priority-results priority/data/shadow.log
+cd vanilla
+python ~/shadow/tools/parse-shadow.py --prefix vanilla-results shadow.log
+python ~/shadow/tools/parse-tgen.py --prefix vanilla-results shadow.data/hosts
+cd ../priority
+python ~/shadow/tools/parse-shadow.py --prefix priority-results shadow.log
+python ~/shadow/tools/parse-tgen.py --prefix priority-results shadow.data/hosts
+cd ..
 python ~/shadow/tools/plot-shadow.py --prefix "scheduler" --data vanilla-results/ "vanilla" --data priority-results/ "priority"
 ```
 
 Visualize some statistics by opening the `scheduler-shadow.pdf` file.
 
 ## Scalability
+
+__TODO__ : This section is out of data and needs to be removed, since these configurations are no longer distributed with shadow.
 
 The sample configurations in `resource` will take on the order of 30 minutes to several hours, and consume ~4 to ~64 GiB of RAM, depending on the number of nodes running and the Tor software version number. An estimate of the resources required by the sample configurations are given below. Also included is the smallest possible EC2 instance required to run each sample configurations, as a convenience for selecting an EC2 instance type for [Running Shadow on EC2]().
 
