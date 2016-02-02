@@ -273,8 +273,8 @@ The following produces `alexa-top-1000-ips.csv`: a csv list of the top 1000 serv
 
 ```bash
 wget http://s3.amazonaws.com/alexa-static/top-1m.csv.zip
-gunzip top-1m.csv.zip
-python ~/shadow/tools/parsealexa.py
+unzip top-1m.csv.zip
+python ~/shadow-plugin-tor/tools/parsealexa.py
 ```
 
 ### Prepare Tor metrics data
@@ -300,11 +300,11 @@ wget https://metrics.torproject.org/stats/clients.csv
   + Make sure you have already build `shadow-plugin-tor` (using './setup build') because this process requires the `tor` and `tor-gencert` binaries to complete successfully.
 
 ```python
-export PATH=${PATH}:~/shadow/build/tor/src/or:~/shadow/build/tor/src/tools
+export PATH=${PATH}:~/shadow-plugin-tor/build/tor/src/or:~/shadow-plugin-tor/build/tor/src/tools
 mkdir mytor
 cd mytor
 python ~/shadow-plugin-tor/tools/generate.py --help
-python ~/shadow-plugin-tor/tools/generate.py --nauths 1 --nrelays 20 --nclients 200 --nservers 20 --fweb 0.90 --fbulk 0.10 --nperf50k 10 --nperf1m 10 --nperf5m 10 ../alexa-top-1000-ips.csv ../2013-04-30-23-00-00-consensus ../server-descriptors-2013-04/ ../extra-infos-2013-04/ ../direct-users-2013-04.csv
+python ~/shadow-plugin-tor/tools/generate.py --nauths 1 --nrelays 20 --nclients 200 --nservers 20 --fweb 0.90 --fbulk 0.10 --nperf50k 10 --nperf1m 10 --nperf5m 10 ../alexa-top-1000-ips.csv ../2013-04-30-23-00-00-consensus ../server-descriptors-2013-04/ ../extra-infos-2013-04/ ../clients.csv
 ```
 
 If everything went smoothly, `shadow-tor` can be run from inside the 'mytor' directory as usual.
