@@ -299,7 +299,7 @@ wget https://metrics.torproject.org/stats/clients.csv
   + You'll need to use one of the consensus files from the consensuses-2013-04 directory in the following steps.
   + Make sure you have already build `shadow-plugin-tor` (using './setup build') because this process requires the `tor` and `tor-gencert` binaries to complete successfully.
 
-```python
+```bash
 export PATH=${PATH}:~/shadow-plugin-tor/build/tor/src/or:~/shadow-plugin-tor/build/tor/src/tools
 mkdir mytor
 cd mytor
