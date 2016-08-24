@@ -25,7 +25,7 @@ sudo apt-get -y install gcc automake autoconf zlib1g-dev
 ### Get shadow-plugin-tor
 
 ```bash
-git clone https://github.com/shadow/shadow-plugin-tor.git -b release
+git clone https://github.com/shadow/shadow-plugin-tor.git
 ```
 
 ### Quick auto setup
