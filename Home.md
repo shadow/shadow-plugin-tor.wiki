@@ -308,3 +308,11 @@ python ~/shadow-plugin-tor/tools/generate.py --nauths 1 --nrelays 20 --nclients 
 ```
 
 If everything went smoothly, `shadow-tor` can be run from inside the 'mytor' directory as usual.
+
+### Compare the results from your new network with Tor performance
+
+**This section is in progress...**
+
+After the experiment is run, we can compare the performance of the `perf50k`, `perf1m`, and `perf5m` clients in Shadow with the [actual Tor performance from the Tor metrics portal](https://collector.torproject.org/#type-torperf).
+
+(We need a script to parse the TorPerf archive data and produce json files in the same format as those produced by Shadow - then we can easily plot and compare Tor performance with Shadow performance with the existing `plot-shadow.py` script distributed with Shadow in the `shadow/tools` directory.)
