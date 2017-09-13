@@ -73,7 +73,7 @@ We need to get the tor source so we can compile it into our Shadow plug-in, and 
 cd shadow-plugin-tor
 mkdir build
 cd build
-git clone --branch release-0.2.9 https://git.torproject.org/tor.git
+git clone --branch release-0.3.0 https://git.torproject.org/tor.git
 cd tor
 ./autogen.sh
 ./configure --disable-asciidoc CFLAGS="-fPIC -fno-inline -fno-strict-aliasing -U_FORTIFY_SOURCE -O" --with-libevent-dir=`readlink -f ~`/.shadow --with-openssl-dir=`readlink -f ~`/.shadow
