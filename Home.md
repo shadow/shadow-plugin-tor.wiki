@@ -229,7 +229,7 @@ wget https://collector.torproject.org/archive/relay-descriptors/extra-infos/extr
 tar xaf extra-infos-2017-01.tar.xz
 wget https://collector.torproject.org/archive/relay-descriptors/consensuses/consensuses-2017-01.tar.xz
 tar xaf consensuses-2017-01.tar.xz
-wget https://metrics.torproject.org/stats/clients.csv
+wget https://metrics.torproject.org/userstats-relay-country.csv
 ```
 
 #### Start generating!
