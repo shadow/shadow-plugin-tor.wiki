@@ -239,7 +239,7 @@ wget https://metrics.torproject.org/userstats-relay-country.csv
   + Make sure you have already built `shadow-plugin-tor` (using './setup build') because this process requires the `tor` and `tor-gencert` binaries to exist.
 
 ```bash
-export PATH=${PATH}:~/shadow-plugin-tor/build/tor/src/or:~/shadow-plugin-tor/build/tor/src/app:~/shadow-plugin-tor/build/tor/src/tools
+export PATH=${PATH}:~/shadow-plugin-tor/build/tor/src/core/or:~/shadow-plugin-tor/build/tor/src/app:~/shadow-plugin-tor/build/tor/src/tools
 mkdir mytor
 cd mytor
 python ~/shadow-plugin-tor/tools/generate.py --help
