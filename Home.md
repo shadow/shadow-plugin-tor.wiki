@@ -192,15 +192,15 @@ The following commands can be used to parse and plot those results:
 ```bash
 cd vanilla
 python ~/shadow/src/tools/parse-shadow.py --prefix vanilla-results shadow.log
-python ~/shadow/src/tools/parse-tgen.py --prefix vanilla-results shadow.data/hosts
+python ~/shadow-plugin-tor/tools/parse-torctl.py --prefix vanilla-results shadow.data/hosts
 cd ../priority
 python ~/shadow/src/tools/parse-shadow.py --prefix priority-results shadow.log
-python ~/shadow/src/tools/parse-tgen.py --prefix priority-results shadow.data/hosts
+python ~/shadow-plugin-tor/tools/parse-torctl.py --prefix priority-results shadow.data/hosts
 cd ..
 python ~/shadow/src/tools/plot-shadow.py --prefix "scheduler" --data vanilla-results/ "vanilla" --data priority-results/ "priority"
 ```
 
-Visualize some statistics by opening the `scheduler-shadow.pdf` file.
+Visualize some statistics by opening the `scheduler-shadow.pdf` file. If you want to check the performance results from the traffic generator tool `tgen`, follow [the documentation here](https://github.com/shadow/tgen/blob/master/doc/Tools-Setup.md).
 
 ## Generating a new Tor Network
 
