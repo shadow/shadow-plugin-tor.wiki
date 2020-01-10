@@ -48,6 +48,8 @@ Important build options (see `./setup build --help` for full list):
 
 The manual setup process is not necessary if the auto setup completed successfully.
 
+**WARNING:** The following may not work and needs to be updated or removed.
+
 ###### Build openssl and libevent
 
 Download the libraries and run:
