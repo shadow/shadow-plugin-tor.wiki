@@ -151,10 +151,10 @@ cd shadowtor-minimal
 shadow shadow.config.xml > shadow.log
 ```
 
-If this completes successfully (after about a minute or so), we should find that **40 GET requests** have completed:
+If this completes successfully (after about a minute or so), we should find that **40 streams** have completed successfully:
 
 ```bash
-for d in shadow.data/hosts/*client*; do grep "transfer-complete" ${d}/* ; done | tee client-transfers-complete.log | wc -l
+for d in shadow.data/hosts/*client*; do grep "stream-success" ${d}/* ; done | tee clients.log | wc -l
 ```
 
 The raw transfer message lines also contain more useful transfer statistics.
