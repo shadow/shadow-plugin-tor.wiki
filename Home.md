@@ -206,7 +206,11 @@ Visualize some statistics by opening the `scheduler-shadow.pdf` file. If you wan
 
 ## Generating a new Tor Network
 
-If you don't want to use the pre-generated examples in `shadow-plugin-tor/resource` or you want to customize the network, you can generate your own. **The following process assumes you have an Internet connection and that the Shadow base directory exists in your home directory at `~/`.**
+If you don't want to use the pre-generated examples in `shadow-plugin-tor/resource` or you want to customize the network, you can generate your own.
+
+**UPDATE:** You probably want to use the new [tornetgen tool here](https://github.com/shadow/tornetgen) instead of using the process in this section.
+
+**The following process assumes you have an Internet connection and that the Shadow base directory exists in your home directory at `~/`.**
 
 #### Prepare Alexa website data
 
